@@ -229,4 +229,4 @@ Contributions are welcome! To contribute to this project:
 
 ## License
 
-This project is open source. Add a `LICENSE` file (such as the [MIT License](https://choosealicense.com/licenses/mit/)) to the repository root before publishing.
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
