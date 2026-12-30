@@ -1,4 +1,4 @@
-# Deploy P2P File Share
+# Deploy Shareora
 
 This guide covers deploying the web app and its Node.js service. The recommended starting point is a static frontend on Vercel and a Node web service on Render. You can also use a hosting plan that supports a continuously running Node process and WebSockets.
 
@@ -89,7 +89,77 @@ Check your specific plan's Node.js and WebSocket support before choosing a singl
 
 If either plan cannot run this long-lived service, keep the frontend on your preferred static host and use Render for the service. Set the frontend URLs to the actual service address as shown above. You can attach a custom domain through your chosen provider's dashboard.
 
-## 7. Verify a release
+## 7. Alternative platforms (Railway, Cloudflare Pages, Netlify, Fly.io, and VPS)
+
+You can deploy Shareora on any platform that supports a **static frontend** and a **long-running Node.js 24+ process with WebSockets**.
+
+### Backend on Railway
+
+1. Create a new project in **Railway** from your GitHub repository, using `/` as the root directory.
+2. Set the build command so development dependencies (`tsx`) are installed:
+   ```bash
+   pnpm install --prod=false
+   ```
+   *(Or `npm install --include=dev --no-package-lock`.)*
+3. Set the start command to `pnpm server` (or `npm run server`).
+4. Add `TRUST_PROXY=1` in **Variables** (Railway supplies `PORT` automatically).
+5. Generate a public domain in **Settings → Networking** and note its `https://` / `wss://` URL.
+
+### Backend on Fly.io
+
+1. Ensure your `fly.toml` runs a single instance (`min_machines_running = 1`) with `PORT` exposed as an HTTP/WebSocket service.
+2. Install dependencies including devDependencies (`tsx`), run `pnpm server`, and set `TRUST_PROXY=1`.
+3. Keep the machine count to **1** so in-memory sessions stay on one instance.
+
+### Frontend on Cloudflare Pages or Netlify
+
+- **Cloudflare Pages:**
+  1. Connect your repository and set the root directory to `client`.
+  2. Set **Build command** to `pnpm install && pnpm build` and **Build output directory** to `dist`.
+  3. Set environment variables `NODE_VERSION=24`, `VITE_SERVICE_URL=wss://your-backend.example.com/ws`, and `VITE_API_URL=https://your-backend.example.com`.
+- **Netlify:**
+  1. Set **Base directory** to `client`, **Build command** to `pnpm install && pnpm build`, and **Publish directory** to `dist`.
+  2. Add the same `VITE_SERVICE_URL` and `VITE_API_URL` environment variables before building.
+
+### Single Linux VPS (Ubuntu + PM2 + Caddy)
+
+Serving both the static frontend and the Node.js backend behind **Caddy** on one VPS provides automatic HTTPS and `wss://` on a single origin:
+
+1. Clone the repository and install dependencies in both root and `client/`:
+   ```bash
+   pnpm install
+   cd client && pnpm install && cd ..
+   ```
+2. Build the frontend with your domain:
+   ```bash
+   VITE_SERVICE_URL=wss://share.example.com/ws \
+   VITE_API_URL=https://share.example.com \
+   pnpm --filter client build
+   ```
+3. Start the backend with PM2:
+   ```bash
+   TRUST_PROXY=1 PORT=4000 pm2 start "pnpm server" --name shareora-server
+   pm2 save
+   ```
+4. Configure `/etc/caddy/Caddyfile` to proxy `/ws*` and `/api/*` to `localhost:4000` and serve `client/dist` for everything else:
+   ```caddy
+   share.example.com {
+       handle /ws* {
+           reverse_proxy localhost:4000
+       }
+       handle /api/* {
+           reverse_proxy localhost:4000
+       }
+       handle {
+           root * /path/to/shareora/client/dist
+           try_files {path} /index.html
+           file_server
+       }
+   }
+   ```
+   Reload Caddy (`sudo systemctl reload caddy`).
+
+## 8. Verify a release
 
 1. Open the public frontend URL on two devices or in two separate browser profiles.
 2. On the first device, choose a small test folder and generate a sharing session.
@@ -99,7 +169,7 @@ If either plan cannot run this long-lived service, keep the frontend on your pre
 
 Browser folder access varies by browser and device. The host must keep the sharing tab open while serving files. Test the browsers you expect visitors to use.
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
@@ -110,7 +180,7 @@ Browser folder access varies by browser and device. The host must keep the shari
 | Pairing works locally only | Check that the deployed app uses public service URLs instead of `localhost` and that the host supports WebSockets. |
 | First connection is slow | Some hosting plans suspend idle services. Check your provider's current plan behavior. |
 
-## 9. Production operating notes
+## 10. Production operating notes
 
 The current server keeps session state in memory. Start with one service instance. Multiple independent instances can hold different sessions, and restarts can interrupt active sharing. Durable sessions and coordinated multi-instance operation require additional application work. Choose a hosting plan based on your availability and traffic needs, and test a real transfer on the deployed setup before inviting users.
 
