@@ -86,7 +86,8 @@ export function App() {
   // Check URL parameters for guest session
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    const sid = urlParams.get('session');
+    const rawSid = urlParams.get('session');
+    const sid = rawSid?.trim().toLowerCase();
     if (sid) {
       setGuestSessionId(sid);
       checkRemoteSession(sid);
@@ -112,10 +113,22 @@ export function App() {
           joinGuestSession(sid);
         }
       } else {
-        console.warn('Session lookup failed');
+        console.warn('Session lookup failed', res.status);
+        showToast({
+          type: 'error',
+          title: 'Session Unavailable',
+          message: res.status === 404
+            ? 'This sharing session was not found or has expired.'
+            : `Unable to look up session (HTTP ${res.status}).`,
+        });
       }
     } catch (e) {
       console.error('Failed to fetch session metadata', e);
+      showToast({
+        type: 'error',
+        title: 'Connection Failed',
+        message: 'Could not reach the signaling server. Please check your connection and try again.',
+      });
     }
   };
 

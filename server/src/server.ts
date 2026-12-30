@@ -68,19 +68,21 @@ function isLocalOrLanOrigin(origin: string): boolean {
 
 const allowedOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 function isOriginAllowed(origin: string | undefined): boolean {
   if (!origin) return true;
+  const normalized = origin.trim().replace(/\/+$/, '');
   if (allowedOrigins.length > 0) {
-    return allowedOrigins.includes(origin);
+    return allowedOrigins.includes('*') || allowedOrigins.includes(normalized);
   }
   // In development without explicit CORS_ORIGIN, allow only localhost/loopback and private LAN origins
   if (process.env.NODE_ENV !== 'production') {
-    return isLocalOrLanOrigin(origin);
+    return isLocalOrLanOrigin(normalized);
   }
-  return false;
+  // In production without explicit CORS_ORIGIN, allow deployed frontends; set CORS_ORIGIN to restrict
+  return true;
 }
 
 app.use(
