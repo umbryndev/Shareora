@@ -276,6 +276,9 @@ export function App() {
           message: 'The password entered was incorrect.',
         });
       } else {
+        if (!activeSessionRef.current && msg.payload?.code !== 'RATE_LIMITED') {
+          setGuestSessionId(null);
+        }
         showToast({
           type: 'error',
           title: 'Session Error',
@@ -576,7 +579,7 @@ export function App() {
           <div className="max-w-6xl mx-auto space-y-6">
             {currentTab === 'overview' && (
               <OverviewView
-                activeSession={activeSession}
+                activeSession={activeSession || guestSessionConfig}
                 rootNode={virtualIndex}
                 activePeersCount={connectedDevices.length}
                 activeTransfers={transfers}
