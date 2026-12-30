@@ -56,7 +56,6 @@ export class SignalingClient {
         this.ws.onopen = () => {
           this.isConnecting = false;
           this.reconnectAttempts = 0;
-          console.log('[SignalingClient] Connected to server at', this.url);
 
           // Flush queued messages if any were sent before socket opened
           while (this.messageQueue.length > 0) {
@@ -95,7 +94,6 @@ export class SignalingClient {
 
         this.ws.onclose = () => {
           this.isConnecting = false;
-          console.warn('[SignalingClient] Connection closed.');
           this.connectionListeners.forEach((cb) => cb(false));
           this.attemptReconnect();
         };
@@ -117,7 +115,6 @@ export class SignalingClient {
     this.reconnectAttempts++;
     const delay = Math.min(1000 * Math.pow(1.5, this.reconnectAttempts), 10000);
     setTimeout(() => {
-      console.log(`[SignalingClient] Attempting reconnect #${this.reconnectAttempts}...`);
       this.connect();
     }, delay);
   }
@@ -126,7 +123,6 @@ export class SignalingClient {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(msg));
     } else {
-      console.log('[SignalingClient] Socket connecting/not open yet; queuing message:', msg.type);
       this.messageQueue.push(msg);
       this.connect();
     }

@@ -132,11 +132,9 @@ export function App() {
           joinGuestSession(sid);
         }
       } else {
-        console.warn('Session HTTP lookup failed, falling back to WebSocket join:', res.status);
         joinGuestSession(sid);
       }
-    } catch (e) {
-      console.warn('Session HTTP lookup error, falling back to WebSocket join:', e);
+    } catch {
       joinGuestSession(sid);
     }
   };
@@ -209,7 +207,6 @@ export function App() {
     signaling.connect();
 
     const unsubJoined = signaling.on('session-joined', (msg) => {
-      console.log('[App] Session joined confirmed by server', msg.payload);
       if (msg.payload?.config) {
         if (msg.payload.isHost) {
           setActiveSession(msg.payload.config);
@@ -310,26 +307,21 @@ export function App() {
     if (!activeSid) return;
 
     const p2p = new PeerConnectionManager(currentDevice.peerId, activeSid, {
-      onDataChannelOpen: (peerId) => {
-        console.log(`[P2P Mesh] Direct DataChannel established with ${peerId}`);
+      onDataChannelOpen: () => {
         showToast({
           type: 'success',
           title: 'Direct P2P Link Established',
           message: 'Ultra-low latency SCTP binary channel active.',
         });
       },
-      onDataChannelClose: (peerId) => {
-        console.log(`[P2P Mesh] DataChannel closed with ${peerId}`);
-      },
+      onDataChannelClose: () => {},
       onBinaryChunk: (peerId, data) => {
         pipeline.handleIncomingBinary(data, peerId);
       },
       onControlMessage: (peerId, message) => {
         pipeline.handleControlMessage(peerId, message);
       },
-      onConnectionStateChange: (peerId, state) => {
-        console.log(`[P2P Mesh] Connection state with ${peerId}: ${state}`);
-      },
+      onConnectionStateChange: () => {},
     });
 
     p2pRef.current = p2p;
@@ -358,7 +350,6 @@ export function App() {
     pipeline.setPermissions(activeSession ? activeSession.permissions : null);
 
     const unsubReceived = pipeline.onFileReceived(async (fileId, fileName, blob, subPath) => {
-      console.log(`[File Received] ${fileName} (${blob.size} bytes) in subpath ${subPath}`);
       if (activeSession) {
         if (!activeSession.permissions.allowUpload) {
           console.warn('[Security] Rejected incoming file write: uploads are disabled for this session.');

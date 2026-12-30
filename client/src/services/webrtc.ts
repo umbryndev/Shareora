@@ -118,12 +118,10 @@ export class PeerConnectionManager {
     this.dataChannels.set(remotePeerId, dc);
 
     dc.onopen = () => {
-      console.log(`[DataChannel Open] Remote Peer: ${remotePeerId}`);
       this.callbacks.onDataChannelOpen(remotePeerId);
     };
 
     dc.onclose = () => {
-      console.log(`[DataChannel Close] Remote Peer: ${remotePeerId}`);
       this.dataChannels.delete(remotePeerId);
       this.callbacks.onDataChannelClose(remotePeerId);
     };
