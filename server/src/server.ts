@@ -648,6 +648,26 @@ function handleSignalingMessage(
     senderId: currentPeer.peerId,
   };
 
+  if (type === 'end-session') {
+    if (!currentPeer.isHost || !timingSafeHexEqual(payload?.hostToken, session.config.sessionToken)) {
+      return;
+    }
+    broadcastToSession(
+      session,
+      {
+        type: 'end-session',
+        sessionId,
+        senderId: 'server',
+        payload: { message: 'The host ended this sharing session.' },
+        timestamp: Date.now()
+      },
+      currentPeer.peerId
+    );
+    sessions.delete(sessionId);
+    console.log(`[WS Session Ended] Host closed session: ${sessionId}`);
+    return;
+  }
+
   if (type === 'update-index') {
     if (!currentPeer.isHost || !isValidVirtualIndex(payload)) return;
     // Host updated directory index

@@ -82,7 +82,8 @@ export type SignalingMessageType =
   | 'relay-ack'
   | 'update-index'
   | 'device-ping'
-  | 'device-pong';
+  | 'device-pong'
+  | 'end-session';
 
 export interface SignalingMessage {
   type: SignalingMessageType;

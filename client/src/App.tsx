@@ -291,6 +291,24 @@ export function App() {
       }
     });
 
+    const unsubEnded = signaling.on('end-session', (msg) => {
+      if (!activeSessionRef.current) {
+        setGuestSessionId(null);
+        setGuestSessionConfig(null);
+        setIsGuestAuthorized(false);
+        setGuestPasswordRequired(false);
+        setVirtualIndex(null);
+        setConnectedDevices([]);
+        p2pRef.current?.destroy();
+        p2pRef.current = null;
+        showToast({
+          type: 'info',
+          title: 'Sharing Ended',
+          message: msg.payload?.message || 'The host ended this sharing session.',
+        });
+      }
+    });
+
     return () => {
       unsubConn();
       unsubJoined();
@@ -298,6 +316,7 @@ export function App() {
       unsubPeerLeft();
       unsubError();
       unsubIndex();
+      unsubEnded();
     };
   }, [currentDevice.peerId, showToast]);
 
@@ -418,6 +437,17 @@ export function App() {
 
   const handleStopSharing = () => {
     if (activeSession) {
+      signaling.send({
+        type: 'end-session',
+        sessionId: activeSession.sessionId,
+        senderId: currentDevice.peerId,
+        payload: {
+          hostToken: activeSession.sessionToken,
+        },
+        timestamp: Date.now(),
+      });
+      activeSessionRef.current = null;
+      virtualIndexRef.current = null;
       HostFileSystemStore.getInstance().clear();
       setActiveSession(null);
       setVirtualIndex(null);
