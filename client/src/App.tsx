@@ -85,6 +85,7 @@ export function App() {
 
   const activeSessionRef = useRef<SessionConfig | null>(null);
   const virtualIndexRef = useRef<VirtualFileNode | null>(null);
+  const pendingDownloadIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     activeSessionRef.current = activeSession;
@@ -376,6 +377,17 @@ export function App() {
             message: `${fileName} written back to local directory.`,
           });
         }
+      } else if (pendingDownloadIdsRef.current.has(fileId)) {
+        pendingDownloadIdsRef.current.delete(fileId);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
     });
 
@@ -432,6 +444,7 @@ export function App() {
   const handleDownloadFile = (node: VirtualFileNode) => {
     const hostPeer = connectedDevices.find((d) => d.isHost) || connectedDevices[0];
     const targetPeerId = hostPeer ? hostPeer.peerId : 'host';
+    pendingDownloadIdsRef.current.add(node.id);
     pipeline.requestFileDownload(node.id, node.path, targetPeerId, 0);
     setCurrentTab('transfers');
     showToast({
