@@ -202,20 +202,33 @@ See **[DEPLOYMENT.md](DEPLOYMENT.md)** for step-by-step instructions covering **
 
 ## Contributing
 
-Contributions are welcome! To contribute to this project:
+Contributions, bug reports, and feature requests are welcome!
 
-1. **Fork** the repository.
-2. **Create a feature branch:**
-   ```bash
-   git checkout -b feat/your-feature-name
-   ```
-3. **Make your changes** and verify lint & build pass:
-   ```bash
-   pnpm --filter client lint
-   pnpm --filter client build
-   ```
-4. **Commit** your changes with a clear message (e.g. `feat: add keyboard shortcuts to explorer`).
-5. **Push** to your fork and open a **Pull Request**.
+- **Found a bug or have an idea?** [Open an issue](https://github.com/umbryndev/shareora/issues) first—especially for larger changes—so we can align on the approach before you invest time in a PR.
+- **Submitting a Pull Request:**
+  1. **Fork** the repository and clone your fork locally.
+  2. **Install dependencies & configure env:**
+     ```bash
+     pnpm install
+     cd client && pnpm install && cd ..
+     cp .env.example .env
+     ```
+  3. **Create a branch** from `main`:
+     ```bash
+     git checkout -b feat/your-feature-name
+     ```
+  4. **Make your changes** and verify checks pass:
+     ```bash
+     # Client lint and production build
+     pnpm --filter client lint
+     pnpm --filter client build
+
+     # Server type-check (if modifying server/)
+     pnpm exec tsc -p server/tsconfig.json --noEmit
+     ```
+  5. **Keep PRs focused:** Update [`.env.example`](.env.example) and documentation if you add new environment variables or scripts, and avoid committing `.env` or build artifacts.
+  6. **Commit** with a clear [Conventional Commit](https://www.conventionalcommits.org/) message (e.g. `feat: add keyboard shortcuts to explorer`, `fix: handle empty directory upload`).
+  7. **Push** to your fork and open a **Pull Request** describing the change and how to test it.
 
 ---
 
