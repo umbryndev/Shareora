@@ -255,6 +255,21 @@ export function App() {
       if (pid) {
         setConnectedDevices((prev) => prev.filter((d) => d.peerId !== pid));
       }
+      if (msg.payload?.isHost && !activeSessionRef.current) {
+        setGuestSessionId(null);
+        setGuestSessionConfig(null);
+        setIsGuestAuthorized(false);
+        setGuestPasswordRequired(false);
+        setVirtualIndex(null);
+        setConnectedDevices([]);
+        p2pRef.current?.destroy();
+        p2pRef.current = null;
+        showToast({
+          type: 'info',
+          title: 'Host Disconnected',
+          message: 'The host closed or ended the sharing session.',
+        });
+      }
     });
 
     const unsubError = signaling.on('session-error', (msg) => {

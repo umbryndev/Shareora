@@ -757,6 +757,24 @@ function handlePeerDisconnect(peer: ConnectedPeer) {
   session.lastActiveAt = Date.now();
   console.log(`[WS Disconnected] Peer: ${peer.peerId} (${peer.device.deviceName}) from ${peer.sessionId}`);
 
+  // If the host disconnected, close the session immediately so it is no longer accessible
+  if (peer.isHost) {
+    broadcastToSession(
+      session,
+      {
+        type: 'end-session',
+        sessionId: peer.sessionId,
+        senderId: 'server',
+        payload: { message: 'The host closed or ended this sharing session.' },
+        timestamp: Date.now()
+      },
+      peer.peerId
+    );
+    sessions.delete(peer.sessionId);
+    console.log(`[Session Closed] Host disconnected from session: ${peer.sessionId}`);
+    return;
+  }
+
   // Notify remaining peers
   broadcastToSession(session, {
     type: 'peer-left',
