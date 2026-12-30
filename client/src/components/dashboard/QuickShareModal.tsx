@@ -159,9 +159,7 @@ export const QuickShareModal: React.FC<QuickShareModalProps> = ({
         type="file"
         ref={fileInputRef}
         onChange={handleFallbackInput}
-        // @ts-ignore
-        webkitdirectory="true"
-        directory="true"
+        {...({ webkitdirectory: 'true', directory: 'true' } as React.InputHTMLAttributes<HTMLInputElement>)}
         multiple
         className="hidden"
       />
