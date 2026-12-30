@@ -1,25 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="folderLogo" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3B82F6" />
-      <stop offset="100%" stop-color="#7C3AED" />
-    </linearGradient>
-  </defs>
   <path
     d="M8 17C8 13.6863 10.6863 11 14 11H24.3431C25.9344 11 27.4606 11.6321 28.5858 12.7574L31.8284 16H50C53.3137 16 56 18.6863 56 22V47C56 50.3137 53.3137 53 50 53H14C10.6863 53 8 50.3137 8 47V17Z"
-    fill="url(#folderLogo)"
+    fill="#202a15"
   />
   <path
     d="M20 30H41M41 30L36 25M41 30L36 35"
-    stroke="#F8FAFC"
-    stroke-width="3"
+    stroke="#bce67a"
+    stroke-width="3.2"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
   <path
     d="M44 40H23M23 40L28 35M23 40L28 45"
-    stroke="#E0E7FF"
-    stroke-width="3"
+    stroke="#bce67a"
+    stroke-width="3.2"
     stroke-linecap="round"
     stroke-linejoin="round"
   />

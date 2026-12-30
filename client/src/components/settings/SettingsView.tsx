@@ -1,4 +1,4 @@
-import { Palette, PanelLeft, FolderOpen, Globe } from 'lucide-react';
+import { Palette, PanelLeft, FolderOpen } from 'lucide-react';
 import { usePreferences, StartupPage, ExplorerSort } from '../../preferences';
 import { useSiteConfig } from '../../siteConfig';
 import React, { useState } from 'react';
@@ -28,7 +28,7 @@ const CHUNK_OPTIONS: SelectOption[] = [
 export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   const { preferences, update, reset } = usePreferences();
-  const { config: siteConfig, updateConfig: updateSiteConfig, resetConfig: resetSiteConfig } = useSiteConfig();
+  const { config: siteConfig } = useSiteConfig();
   const [chunkSize, setChunkSize] = useState('128');
   const [enableRelayFallback, setEnableRelayFallback] = useState(true);
   const [enableFlowControl, setEnableFlowControl] = useState(true);
@@ -209,135 +209,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </div>
 
-      {/* Site & Branding Configuration */}
-      <section className="settings-preferences" aria-label="Site and branding configuration">
-        <div className="preferences-intro flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h3>Site &amp; branding configuration</h3>
-            <p>Customize application identity, SEO metadata, contact details, and visual branding without editing source code.</p>
-          </div>
-          <button
-            type="button"
-            onClick={resetSiteConfig}
-            className="self-start sm:self-auto flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 transition-all cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset branding</span>
-          </button>
-        </div>
-        <div className="preference-groups">
-          <section className="preference-group">
-            <div className="preference-group-heading"><span><Globe size={18} /></span><h4>Identity &amp; SEO</h4></div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <label className="flex flex-col gap-1.5">
-                <span className="font-medium text-slate-300">Application name</span>
-                <input
-                  type="text"
-                  value={siteConfig.appName}
-                  onChange={e => updateSiteConfig({ appName: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-medium text-slate-300">Display title</span>
-                <input
-                  type="text"
-                  value={siteConfig.displayName}
-                  onChange={e => updateSiteConfig({ displayName: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 sm:col-span-2">
-                <span className="font-medium text-slate-300">Tagline</span>
-                <input
-                  type="text"
-                  value={siteConfig.tagline}
-                  onChange={e => updateSiteConfig({ tagline: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 sm:col-span-2">
-                <span className="font-medium text-slate-300">SEO meta description</span>
-                <input
-                  type="text"
-                  value={siteConfig.seoDescription}
-                  onChange={e => updateSiteConfig({ seoDescription: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-medium text-slate-300">Organization / Workspace label</span>
-                <input
-                  type="text"
-                  value={siteConfig.companyName}
-                  onChange={e => updateSiteConfig({ companyName: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-medium text-slate-300">Support email</span>
-                <input
-                  type="email"
-                  value={siteConfig.supportEmail}
-                  placeholder="support@example.com"
-                  onChange={e => updateSiteConfig({ supportEmail: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 sm:col-span-2">
-                <span className="font-medium text-slate-300">Copyright notice</span>
-                <input
-                  type="text"
-                  value={siteConfig.copyright}
-                  placeholder="© 2026 Your Organization"
-                  onChange={e => updateSiteConfig({ copyright: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-medium text-slate-300">Logo URL / path</span>
-                <input
-                  type="text"
-                  value={siteConfig.logo}
-                  placeholder="/logo.svg"
-                  onChange={e => updateSiteConfig({ logo: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-medium text-slate-300">Favicon URL / path</span>
-                <input
-                  type="text"
-                  value={siteConfig.favicon}
-                  placeholder="/favicon.svg"
-                  onChange={e => updateSiteConfig({ favicon: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-medium text-slate-300">Primary color</span>
-                <input
-                  type="text"
-                  value={siteConfig.colors.primary}
-                  placeholder="#3b82f6"
-                  onChange={e => updateSiteConfig({ colors: { ...siteConfig.colors, primary: e.target.value } })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-medium text-slate-300">Accent color</span>
-                <input
-                  type="text"
-                  value={siteConfig.colors.accent}
-                  placeholder="#6366f1"
-                  onChange={e => updateSiteConfig({ colors: { ...siteConfig.colors, accent: e.target.value } })}
-                  className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50"
-                />
-              </label>
-            </div>
-          </section>
-        </div>
-      </section>
     </div>
   );
 };

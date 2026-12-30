@@ -1,30 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#111827" />
-      <stop offset="100%" stop-color="#090D16" />
-    </linearGradient>
-    <linearGradient id="folder" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3B82F6" />
-      <stop offset="100%" stop-color="#7C3AED" />
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" stroke="#1E293B" stroke-width="2" />
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#171a18" stroke="#363d37" stroke-width="2" />
   <path
     d="M14 21C14 18.2386 16.2386 16 19 16H27.1716C28.2324 16 29.2499 16.4214 30 17.1716L32.8284 20H45C47.7614 20 50 22.2386 50 25V43C50 45.7614 47.7614 48 45 48H19C16.2386 48 14 45.7614 14 43V21Z"
-    fill="url(#folder)"
+    fill="#bce67a"
   />
   <path
     d="M23 30.5H39M39 30.5L35 26.5M39 30.5L35 34.5"
-    stroke="#F8FAFC"
-    stroke-width="2.6"
+    stroke="#202a15"
+    stroke-width="2.8"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
   <path
     d="M41 38.5H25M25 38.5L29 34.5M25 38.5L29 42.5"
-    stroke="#E0E7FF"
-    stroke-width="2.6"
+    stroke="#202a15"
+    stroke-width="2.8"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
