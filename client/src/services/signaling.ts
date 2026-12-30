@@ -3,12 +3,14 @@ import { SignalingMessage, SignalingMessageType } from '../types';
 
 export type SignalingListener = (msg: SignalingMessage) => void;
 export type BinaryListener = (buffer: ArrayBuffer) => void;
+export type ConnectionListener = (connected: boolean) => void;
 
 export class SignalingClient {
   private static instance: SignalingClient;
   private ws: WebSocket | null = null;
   private listeners: Map<SignalingMessageType | 'all', Set<SignalingListener>> = new Map();
   private binaryListeners: Set<BinaryListener> = new Set();
+  private connectionListeners: Set<ConnectionListener> = new Set();
   private isConnecting = false;
   private reconnectAttempts = 0;
   private url: string;
@@ -66,6 +68,7 @@ export class SignalingClient {
             }
           }
 
+          this.connectionListeners.forEach((cb) => cb(true));
           resolve(true);
         };
 
@@ -93,6 +96,7 @@ export class SignalingClient {
         this.ws.onclose = () => {
           this.isConnecting = false;
           console.warn('[SignalingClient] Connection closed.');
+          this.connectionListeners.forEach((cb) => cb(false));
           this.attemptReconnect();
         };
 
@@ -151,6 +155,13 @@ export class SignalingClient {
     this.binaryListeners.add(cb);
     return () => {
       this.binaryListeners.delete(cb);
+    };
+  }
+
+  public onConnectionChange(cb: ConnectionListener) {
+    this.connectionListeners.add(cb);
+    return () => {
+      this.connectionListeners.delete(cb);
     };
   }
 

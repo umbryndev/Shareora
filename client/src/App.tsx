@@ -83,6 +83,17 @@ export function App() {
   const pipeline = TransferPipeline.getInstance();
   const p2pRef = useRef<PeerConnectionManager | null>(null);
 
+  const activeSessionRef = useRef<SessionConfig | null>(null);
+  const virtualIndexRef = useRef<VirtualFileNode | null>(null);
+
+  useEffect(() => {
+    activeSessionRef.current = activeSession;
+  }, [activeSession]);
+
+  useEffect(() => {
+    virtualIndexRef.current = virtualIndex;
+  }, [virtualIndex]);
+
   // Check URL parameters for guest session
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -96,12 +107,19 @@ export function App() {
 
   const checkRemoteSession = async (sid: string) => {
     try {
-      // 1. First try relative /api/sessions (works through Cloudflare tunnel or Vite proxy)
+      // 1. First try configured API URL or relative /api/sessions (works through proxy/same-origin)
       let res = await fetch(getSessionApiUrl(sid));
-      if (!res.ok && !configuredApiUrl) {
+      const host = window.location.hostname || 'localhost';
+      const isLocalHost =
+        host === 'localhost' ||
+        host === '127.0.0.1' ||
+        host === '[::1]' ||
+        /^192\.168\.\d{1,3}\.\d{1,3}$/.test(host) ||
+        /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host);
+
+      if (!res.ok && !configuredApiUrl && isLocalHost) {
         // 2. Fallback to direct port 4000 if running split local dev
         const httpProtocol = window.location.protocol;
-        const host = window.location.hostname || 'localhost';
         res = await fetch(`${httpProtocol}//${host}:${import.meta.env.VITE_DEV_BACKEND_PORT || '4000'}/api/sessions/${sid}`);
       }
       if (res.ok) {
@@ -163,18 +181,41 @@ export function App() {
 
   // Initialize Network & Signaling
   useEffect(() => {
-    signaling.connect().then((connected) => {
+    let hasAnnouncedConnection = false;
+    const unsubConn = signaling.onConnectionChange((connected) => {
       setIsOnline(connected);
       if (connected) {
-        showToast({
-          type: 'success',
-          title: 'Signaling Mesh Connected',
-          message: 'Real-time peer discovery and WebRTC negotiation ready.',
-        });
+        if (!hasAnnouncedConnection) {
+          hasAnnouncedConnection = true;
+          showToast({
+            type: 'success',
+            title: 'Signaling Mesh Connected',
+            message: 'Real-time peer discovery and WebRTC negotiation ready.',
+          });
+        }
 
-        // Guest session join is handled by checkRemoteSession after checking password protection
+        // Re-register active host session on reconnect (e.g. after server restart or network drop)
+        const currentHostSession = activeSessionRef.current;
+        const currentIndex = virtualIndexRef.current;
+        if (currentHostSession && currentIndex) {
+          signaling.send({
+            type: 'join-session',
+            sessionId: currentHostSession.sessionId,
+            senderId: currentDevice.peerId,
+            payload: {
+              isHost: true,
+              hostToken: currentHostSession.sessionToken,
+              sessionConfig: currentHostSession,
+              virtualIndex: currentIndex,
+              device: { ...currentDevice, isHost: true },
+            },
+            timestamp: Date.now(),
+          });
+        }
       }
     });
+
+    signaling.connect();
 
     const unsubJoined = signaling.on('session-joined', (msg) => {
       console.log('[App] Session joined confirmed by server', msg.payload);
@@ -252,6 +293,7 @@ export function App() {
     });
 
     return () => {
+      unsubConn();
       unsubJoined();
       unsubPeerJoined();
       unsubPeerLeft();
