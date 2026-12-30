@@ -1,0 +1,63 @@
+.devices-page { display: flex; flex-direction: column; gap: 24px; }
+.devices-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.devices-heading h1 { font-size: clamp(28px, 3vw, 40px); font-weight: 600; letter-spacing: -.055em; line-height: 1.2; margin-top: 4px; }
+.devices-heading p, .devices-summary p, .directory-name p, .directory-empty p { color: var(--muted); font-size: 14px; }
+.devices-summary {
+  display: flex; align-items: center; gap: 12px; padding: 18px 20px;
+  background: #252b24; border: 1px solid #414c3b; border-radius: 14px;
+}
+.summary-symbol, .directory-icon { display: grid; place-items: center; color: var(--accent); background: #303b27; border: 1px solid #46553a; border-radius: 10px; flex-shrink: 0; }
+.summary-symbol { width: 42px; height: 42px; }
+.devices-summary strong { font-size: 15px; font-weight: 600; }
+.devices-summary p { font-size: 12px; }
+.summary-count, .directory-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; font-size: 12px; color: var(--accent); }
+.summary-count { margin-left: auto; padding: 6px 10px; border: 1px solid #46553a; background: #303b27; }
+.presence-dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+.device-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.device-filters, .device-layout { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.device-filters button, .device-layout button { color: var(--muted); border-radius: 6px; font-size: 13px; padding: 7px 10px; }
+.device-filters button[aria-pressed="true"], .device-layout button[aria-pressed="true"] { background: #303b27; color: var(--accent); }
+.device-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.device-search, .device-sort { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 38px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
+.device-search input { width: 140px; min-width: 0; background: transparent; color: var(--ink); font-size: 13px; outline: none !important; }
+.device-search:focus-within { border-color: var(--accent); }
+.device-sort select { background: transparent; color: var(--ink); font-size: 13px; }
+.device-sort option { background: var(--surface); }
+.device-layout button { display: grid; place-items: center; padding: 6px; }
+.device-directory.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.device-directory.list { display: flex; flex-direction: column; gap: 10px; }
+.directory-card, .directory-empty { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.directory-card { padding: 16px; min-width: 0; animation: directory-in 180ms ease both; }
+.directory-profile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.directory-icon { width: 44px; height: 44px; }
+.directory-name { flex: 1; min-width: 100px; overflow-wrap: anywhere; }
+.directory-name h2 { font-size: 15px; font-weight: 600; }
+.directory-name p { font-size: 12px; }
+.directory-badge { padding: 4px 8px; background: #303b27; }
+.directory-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.directory-meta span { font-size: 12px; color: var(--muted); padding: 4px 8px; background: var(--canvas); border: 1px solid var(--line); border-radius: 6px; }
+.directory-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.details-button, .disconnect-button { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 6px 8px; border-radius: 6px; }
+.details-button { color: var(--accent); }
+.disconnect-button { color: #fda4a4; }
+.details-button:hover, .disconnect-button:hover { background: var(--surface-raised); }
+.details-button svg { transition: transform 160ms ease; }
+.details-button .rotated { transform: rotate(180deg); }
+.directory-details { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 8px; animation: directory-in 160ms ease both; }
+.directory-details dt { font-size: 12px; color: var(--muted); }
+.directory-details dd { font: 12px ui-monospace, monospace; overflow-wrap: anywhere; margin-top: 4px; }
+.directory-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 28px 16px; color: var(--muted); }
+.directory-empty svg { color: var(--accent); }
+.directory-empty strong { color: var(--ink); font-weight: 600; }
+.directory-empty p { font-size: 13px; }
+.peer-empty { margin-top: 14px; }
+@keyframes directory-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) {
+  .devices-heading, .devices-summary { flex-wrap: wrap; }
+  .summary-count { margin-left: 0; }
+  .device-tools { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .directory-card, .directory-details { animation: none; } }
+
+.device-sort-control { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.device-sort-control .custom-select { min-width: 92px; }

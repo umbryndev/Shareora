@@ -1,0 +1,60 @@
+.remote-explorer {
+  display: flex; flex-direction: column; min-height: 440px; position: relative;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+}
+.remote-explorer.is-dragging { border-color: var(--accent); box-shadow: 0 0 0 2px #bce67a35; }
+.explorer-toolbar { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: #272c27; border-radius: 16px 16px 0 0; }
+.explorer-breadcrumbs, .explorer-tools, .explorer-view-toggle, .explorer-upload-footer, .explorer-upload-action {
+  display: flex; align-items: center;
+}
+.explorer-breadcrumbs { gap: 6px; overflow-x: auto; color: var(--muted); font-size: 13px; }
+.explorer-breadcrumbs button { flex-shrink: 0; }
+.explorer-tools { gap: 8px; flex-wrap: wrap; }
+.explorer-search { position: relative; flex: 1; max-width: 280px; min-width: 140px; }
+.explorer-search-input {
+  width: 100%; height: 38px; padding: 0 10px 0 32px; background: var(--canvas);
+  color: var(--ink); border: 1px solid #414a41; border-radius: 8px; font-size: 13px;
+}
+.explorer-search-input::placeholder { color: var(--muted); }
+.explorer-sort { width: 170px; }
+.explorer-view-toggle { gap: 3px; padding: 3px; margin-left: auto; background: var(--canvas); border: 1px solid var(--line); border-radius: 9px; }
+.explorer-view-toggle button { color: var(--muted); }
+.explorer-view-toggle button[aria-pressed="true"] { background: #303b27; color: var(--accent); box-shadow: none; }
+.explorer-content { flex: 1; min-width: 0; padding: 20px; }
+.explorer-empty {
+  min-height: 240px; display: flex; flex-direction: column; justify-content: center;
+  align-items: center; text-align: center; gap: 8px; padding: 24px;
+}
+.explorer-empty-icon, .file-card-icon {
+  display: grid; place-items: center; background: #303b27; border: 1px solid #46553a; color: var(--accent);
+  border-radius: 12px;
+}
+.explorer-empty-icon { width: 48px; height: 48px; margin-bottom: 4px; }
+.explorer-empty h3 { font-size: 16px; font-weight: 600; color: var(--ink); }
+.explorer-empty p { font-size: 13px; color: var(--muted); max-width: 340px; line-height: 1.5; }
+.explorer-empty button { margin-top: 4px; }
+.explorer-file-card { background: #272c27; border-color: var(--line); min-width: 0; }
+.explorer-file-card:hover, .explorer-file-card:focus-visible { border-color: #657557; background: #2b3229; }
+.explorer-file-card .file-card-icon { width: 48px; height: 48px; margin: 12px auto; }
+.file-card-meta { width: 100%; text-align: left; margin-top: auto; }
+.file-select-control { opacity: 1; }
+.file-quick-actions { display: flex; justify-content: flex-end; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+.file-quick-actions button { padding: 6px; border-radius: 6px; background: var(--surface-raised); color: var(--ink); box-shadow: none; }
+.file-quick-actions button:hover { background: #35432c; color: var(--accent); }
+.explorer-list { display: flex; flex-direction: column; gap: 4px; }
+.explorer-list-row { border: 1px solid transparent; font-size: 13px; }
+.explorer-list-row:hover, .explorer-list-row:focus-visible { border-color: var(--line); background: var(--surface-raised); }
+.explorer-upload-footer { justify-content: space-between; gap: 12px; padding: 12px 20px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+.explorer-upload-action { gap: 7px; padding: 8px 12px; background: #303b27; border: 1px solid #46553a; color: var(--accent); border-radius: 8px; font-size: 13px; font-weight: 550; cursor: pointer; }
+.explorer-upload-action:hover { background: #38472e; }
+.explorer-upload-action:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .explorer-toolbar, .explorer-content, .explorer-upload-footer { padding: 12px; }
+  .explorer-search { max-width: none; flex-basis: 100%; }
+  .explorer-sort { flex: 1; min-width: 130px; }
+  .explorer-upload-footer { align-items: flex-start; flex-direction: column; }
+}
+
+.explorer-page-heading { display: flex; flex-direction: column; gap: 4px; }
+.explorer-page-heading h2 { font-size: clamp(28px, 3vw, 40px); font-weight: 600; letter-spacing: -.05em; line-height: 1.2; }
+.explorer-page-heading p { font-size: 14px; color: var(--muted); }

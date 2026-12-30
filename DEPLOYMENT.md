@@ -1,0 +1,117 @@
+# Deploy P2P File Share
+
+This guide covers deploying the web app and its Node.js service. The recommended starting point is a static frontend on Vercel and a Node web service on Render. You can also use a hosting plan that supports a continuously running Node process and WebSockets.
+
+## 1. Understand the two parts
+
+| Part | What it does | Production output |
+| --- | --- | --- |
+| `client/` | React interface and file explorer | Static files in `client/dist/` |
+| `server/` | Session signaling and relay | A running Node process |
+
+Uploading only `client/dist/` will display the interface, but sharing also needs the running service. The Vite development proxy does not run on a static host.
+
+## 2. Prepare the project
+
+Use Node.js 24 and install dependencies for both folders. The commands below use npm independently in each folder. Run them from the project root.
+
+```powershell
+npm install --include=dev --no-package-lock
+npm install --prefix client --include=dev --no-package-lock
+```
+
+The server currently runs TypeScript through `tsx`, which is a development dependency. Keep development dependencies installed on the server. These commands do not create lockfiles. For repeatable releases, generate and commit suitable lockfiles for both packages before switching to `npm ci`.
+
+For a local rehearsal, copy `.env.example` to `.env`, then run the following in separate terminals from the root.
+
+```powershell
+npm run server
+```
+
+```powershell
+npm --prefix client run dev
+```
+
+Open `http://localhost:5173` if the default development port is available. To build the frontend, run `npm --prefix client run build`.
+
+## 3. Deploy the service on Render
+
+1. Push the project to your Git repository and create a **Web Service** in Render from that repository.
+2. Choose the repository root and the Node runtime. Set `NODE_VERSION` to `24.14.1` if that version is available on your plan, or select a supported Node 24 release.
+3. Set **Build Command** to `npm install --include=dev --no-package-lock`.
+4. Set **Start Command** to `npm run server`.
+5. Let Render supply `PORT`. The server reads it automatically. Deploy and wait for the service to start.
+6. Copy the service's public HTTPS URL from the dashboard, for example `https://your-service.example.com`. Your actual URL will differ.
+
+Render supports WebSocket connections on web services. The app uses the `/ws` endpoint on that service. See [Render web services](https://render.com/docs/web-services), [WebSockets on Render](https://render.com/docs/websocket), and [Node version selection](https://render.com/docs/language-support).
+
+## 4. Deploy the frontend on Vercel
+
+1. Import the same repository as a Vercel project. Use the repository root.
+2. Set **Install Command** to `npm install --prefix client --include=dev --no-package-lock`.
+3. Set **Build Command** to `npm --prefix client run build` and **Output Directory** to `client/dist`.
+4. In the project's environment variables, add the following values using your Render URL. Apply them to Production and any preview environments you intend to use.
+
+   ```dotenv
+   VITE_SERVICE_URL=wss://your-service.example.com/ws
+   VITE_API_URL=https://your-service.example.com
+   ```
+
+5. Deploy. Open the Vercel production URL and run the checks below. If you change a `VITE_` value, rebuild and redeploy the frontend for the change to take effect.
+
+See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) and [Vercel build settings](https://vercel.com/docs/builds/configure-a-build).
+
+## 5. Environment variables
+
+| Variable | Where | Meaning |
+| --- | --- | --- |
+| `PORT` | Backend runtime | Listening port. Prefer the platform-provided value. Local default is `4000`. |
+| `VITE_SERVICE_URL` | Frontend build | Full WebSocket URL, including `/ws`. Use `wss://` for an HTTPS deployment. |
+| `VITE_API_URL` | Frontend build | Backend HTTP origin, with no `/api` suffix. Used for session lookup. |
+| `VITE_DEV_PORT` | Local development | Vite port, default `5173`. |
+| `VITE_DEV_BACKEND_PORT` | Local development | Backend port used by the development fallback, normally `4000`. |
+
+Use `.env.example` as a template. Hosting dashboards can supply variables directly without uploading `.env`. Values prefixed `VITE_` are included in the browser bundle and are public. Never put secrets in them.
+
+If you serve both parts on one origin, leave the two production URL variables blank only when your hosting setup routes `/api` and `/ws` to the Node service. The repository does not provide that production routing automatically. Verify the actual sharing flow after deployment.
+
+## 6. Hostinger or Namecheap
+
+Check your specific plan's Node.js and WebSocket support before choosing a single-provider deployment. Static or PHP-only hosting cannot run the included Node service. A domain registration alone does not provide an application runtime.
+
+- **Hostinger** — For a plan with Node.js web apps, use its Node deployment workflow for the backend. Install from the repository root with development dependencies and use `npm run server` as the start command where the dashboard supports commands. Publish the frontend separately as static files, or use a supported production routing setup. See [Hostinger Node.js deployment](https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/).
+- **Namecheap** — On a plan with **Setup Node.js App**, create a Node application and install the backend dependencies. If the panel requires a startup file, create `startup.mjs` in the repository root with the contents below and select it as the startup file if the panel supports ES modules. The wrapper loads `tsx` and starts the TypeScript service. Set runtime variables in the panel. Confirm that the plan supports WebSockets for the application URL. See [Namecheap Node.js hosting](https://www.namecheap.com/support/knowledgebase/article/10853/27/how-to-host-a-nodejs-app-on-shared-hosting-cpanel/).
+
+  ```js
+  import 'tsx';
+  import './server/src/server.ts';
+  ```
+
+If either plan cannot run this long-lived service, keep the frontend on your preferred static host and use Render for the service. Set the frontend URLs to the actual service address as shown above. You can attach a custom domain through your chosen provider's dashboard.
+
+## 7. Verify a release
+
+1. Open the public frontend URL on two devices or in two separate browser profiles.
+2. On the first device, choose a small test folder and generate a sharing session.
+3. On the second device, use the pairing code or link. Confirm the folder appears and open a file.
+4. Download a test file. If uploads are enabled for that session, upload a disposable test file and confirm it appears on the host.
+5. Check the service's deployment logs if a step fails. Repeat after a redeploy and after an idle period.
+
+Browser folder access varies by browser and device. The host must keep the sharing tab open while serving files. Test the browsers you expect visitors to use.
+
+## 8. Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The interface loads but pairing fails | Confirm the service is running and the frontend was rebuilt with the correct `VITE_SERVICE_URL` and `VITE_API_URL`. |
+| Build cannot find `vite` or `tsx` | Install development dependencies in the relevant folder. Check the build and start logs. |
+| A changed URL has no effect | Vite embeds variables at build time. Update the correct deployment environment and redeploy. |
+| A session disappears after a restart | Sessions live in the service's memory. A restart or redeploy can remove them. Create a new session. |
+| Pairing works locally only | Check that the deployed app uses public service URLs instead of `localhost` and that the host supports WebSockets. |
+| First connection is slow | Some hosting plans suspend idle services. Check your provider's current plan behavior. |
+
+## 9. Production operating notes
+
+The current server keeps session state in memory. Start with one service instance. Multiple independent instances can hold different sessions, and restarts can interrupt active sharing. Durable sessions and coordinated multi-instance operation require additional application work. Choose a hosting plan based on your availability and traffic needs, and test a real transfer on the deployed setup before inviting users.
+
+The frontend build is static. File contents are served from the host device during a sharing session, so keep that device and browser available. Keep deployment logs and monitor service availability using your provider's dashboard.

@@ -1,0 +1,18 @@
+.app-checkbox {
+  width: 20px; height: 20px; flex-shrink: 0; display: grid; place-items: center;
+  border: 1px solid #586458; border-radius: 5px; background: var(--canvas); color: var(--accent-ink);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.app-checkbox.sm { width: 16px; height: 16px; }
+.app-checkbox svg { opacity: 0; transform: scale(.75); transition: opacity 150ms ease, transform 150ms ease; }
+.app-checkbox[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.app-checkbox[aria-checked="true"] svg { opacity: 1; transform: scale(1); }
+.app-toggle {
+  width: 38px; height: 22px; flex-shrink: 0; display: flex; align-items: center; padding: 2px;
+  border: 1px solid #586458; border-radius: 12px; background: var(--canvas);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.app-toggle span { width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform 150ms ease, background-color 150ms ease; }
+.app-toggle[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.app-toggle[aria-checked="true"] span { transform: translateX(16px); background: var(--accent-ink); }
+@media (prefers-reduced-motion: reduce) { .app-checkbox, .app-checkbox svg, .app-toggle, .app-toggle span { transition: none; } }
