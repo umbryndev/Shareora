@@ -1,118 +1,75 @@
-\# P2P File Share — Premium UI/UX Design
+# Shareora — UI/UX Design Specification
 
+Shareora is a cross-platform, browser-based peer-to-peer file and folder sharing application. Its interface is designed to let users select a local directory, establish an encrypted sharing session, and browse, preview, download, or upload files across authorized devices in real time.
 
+---
 
-Design a complete, high-fidelity, premium UI/UX experience for a modern cross-platform internet-based file and folder-sharing application. The application should allow users to select a specific folder from their local device, establish a secure sharing session, and access or transfer files between multiple connected devices through the internet.
+## Design Direction
 
+Shareora follows a clean, productivity-focused **Liquid Glass** design language—combining restrained glassmorphism, subtle translucent surfaces, balanced contrast, and a refined charcoal, soft-white, and blue/violet accent palette.
 
+- **Clarity first:** Prioritizes visual hierarchy, generous spacing, readable sans-serif typography, and intuitive navigation over decorative flourishes.
+- **Restrained effects:** Uses subtle borders, soft shadows, and controlled backdrop blur rather than heavy gradients, neon/cyberpunk aesthetics, or cluttered overlays.
+- **Consistent iconography:** Uses crisp vector icons (Lucide) for navigation, file types, and device indicators, avoiding emoji in UI chrome.
+- **Authentic controls:** Every control maps directly to real application functionality—no decorative or placeholder widgets.
 
-\## Design Direction
+---
 
+## Application Layout
 
+### Sidebar Navigation
+Primary workspace views accessible from the persistent desktop sidebar (and responsive drawer/bottom navigation on smaller screens):
+- **Overview** — At-a-glance summary of active shares, connected devices, and ongoing transfers
+- **My Shared Folders** — Manage active and paused folder sharing sessions
+- **Connected Devices** — View paired peers, connection type (Direct P2P vs. Relay), and session status
+- **Active Transfers** — Live progress, throughput, and controls for in-flight uploads and downloads
+- **Transfer History** — Log of completed, cancelled, and failed transfers
+- **Favorites** — Quick access to bookmarked folders and frequently shared directories
+- **Settings** — Appearance, network/relay preferences, security defaults, and white-label configuration
 
-Create a sophisticated, clean, premium application interface inspired by modern file-management and productivity software. Use a refined \*\*Liquid Glass design language with subtle glassmorphism\*\*, restrained background effects, elegant surfaces, carefully balanced contrast, and a professional color palette. Prioritize usability, visual clarity, excellent spacing, consistent typography, and intuitive navigation.
+### Header Bar
+- Application branding (configurable via white-label environment variables)
+- Global search across shared folders and files
+- Live signaling/WebRTC connection status indicator
+- Notifications and session activity status
 
+### Quick Share & Folder Cards
+- **Quick Share Area:** Prominent folder picker supporting the File System Access API (`showDirectoryPicker`) with drag-and-drop and universal directory-input fallback.
+- **Shared Folder Cards:** Display folder name, file count, total size, sharing status, active permission badges (`Read-Only`, `Download`, `Upload`, `Overwrite`, `Delete`), and quick actions (copy link, show QR code, manage permissions, stop sharing).
 
+---
 
-Avoid excessive glass effects, unnecessary gradients, cluttered layouts, generic dashboard templates, cyberpunk aesthetics, terminal or hacker-inspired interfaces, and emoji. Use professional icons from a consistent icon library.
+## Core Screens
 
+1. **Home Dashboard:** Unified overview of active shared folders, connected devices, live transfers, and recent activity.
+2. **Folder Selection & Sharing Setup:** Directory picker paired with session configuration—password protection (PBKDF2), expiration (`1h`, `24h`, `7d`, or unlimited), granular permissions, shareable URL, and instant SVG QR code.
+3. **Remote Folder Explorer:** File-manager interface for connected peers featuring breadcrumb navigation, grid/list view toggle, sorting, live search, inline media/document/code previews, multi-file ZIP streaming, and bi-directional file uploads.
+4. **Connected Devices:** Real-time peer list showing device metadata, transport mode (direct WebRTC vs. WebSocket relay), activity timestamps, and disconnect/revoke controls.
+5. **Transfer Manager & History:** Real-time transfer queue with speed, progress bars, ETA, pause/resume/cancel/retry actions, and a filterable history log.
+6. **Device Connection:** Streamlined pairing flow for joining a session via shareable URL, pairing code, or QR code scan, with password prompt when protected.
+7. **Settings:** Preferences for theme/appearance, network and relay behavior, default security policies, and storage/transfer limits.
 
+---
 
-\## Main Application Dashboard
+## Visual Design System
 
+- **Color Palette:** Neutral charcoal dark surfaces and crisp light surfaces paired with a restrained blue/violet primary accent and semantic status colors (success, warning, error).
+- **Typography:** Modern sans-serif UI typography with tabular numerals for file sizes, transfer speeds, and progress percentages.
+- **Components & States:** Unified styling across cards, buttons, modals, dropdowns, context menus, and toasts—with explicit hover, focus-visible, loading, empty, error, and success states.
+- **Accessibility:** Keyboard-navigable controls, high-contrast text, clear focus rings, and descriptive labels across all interactive elements.
 
+---
 
-Design a polished desktop application dashboard featuring:
+## Responsive Design
 
+- **Desktop:** Spacious multi-pane layout with a persistent sidebar, header bar, and dense data tables or grid views.
+- **Tablet:** Collapsible navigation drawer with adapted card grids and balanced touch targets.
+- **Mobile:** Compact navigation, touch-friendly action sheets, responsive file lists, and streamlined transfer controls for quick QR-based pairing and downloads.
 
+---
 
-\- \*\*Sidebar Navigation:\*\* Overview, My Shared Folders, Connected Devices, Active Transfers, Transfer History, Favorites, and Settings.
+## Metadata
 
-\- \*\*Header Section:\*\* Application logo, global search, connection status, notifications, and user profile.
-
-\- \*\*Quick Share Area:\*\* A prominent folder-selection interface with drag-and-drop support and a clear Browse Folder button.
-
-\- \*\*Shared Folder Cards:\*\* Display folder names, folder icons, file counts, storage size, sharing status, access permissions, and available sharing actions.
-
-\- \*\*Connected Devices:\*\* Show connected desktop computers, laptops, smartphones, and tablets with device names, operating systems, connection status, and last-active information.
-
-\- \*\*Transfer Overview:\*\* Display active uploads and downloads, transfer speeds, progress indicators, remaining time, and completed transfers.
-
-\- \*\*Quick Actions:\*\* Create sharing session, copy sharing link, generate QR code, manage permissions, and stop sharing.
-
-
-
-\## Essential Application Screens
-
-
-
-Create coordinated, visually consistent designs for the following screens:
-
-
-
-1\. \*\*Home Dashboard:\*\* Overview of shared folders, connected devices, active transfers, and recent activity.
-
-2\. \*\*Folder Selection:\*\* Clean folder-browser interface with directory navigation, selected-folder details, and access-permission controls.
-
-3\. \*\*Folder Sharing:\*\* Sharing-session creation, QR code, shareable URL, password protection, expiration settings, and access permissions.
-
-4\. \*\*Remote Folder Explorer:\*\* A file-manager-style interface that allows recipients to browse shared folder contents, navigate subfolders, preview supported files, and download individual or multiple files.
-
-5\. \*\*Connected Devices:\*\* Device management interface with connection indicators, device information, and session controls.
-
-6\. \*\*Transfer Manager:\*\* Advanced transfer interface with real-time progress, transfer speed, file size, pause, resume, cancel, retry, and completed-transfer history.
-
-7\. \*\*Device Connection:\*\* A clean interface for connecting another device through a QR code, pairing code, or secure sharing link.
-
-8\. \*\*Settings:\*\* General preferences, appearance, network configuration, privacy, security, transfer settings, and storage management.
-
-
-
-\## Visual Design System
-
-
-
-\- Use a premium charcoal, soft white, and refined blue or violet accent palette.
-
-\- Maintain clear visual hierarchy and consistent spacing.
-
-\- Use modern sans-serif typography with excellent readability.
-
-\- Create beautifully designed cards, buttons, navigation elements, dialogs, dropdowns, and context menus.
-
-\- Use subtle borders, soft shadows, restrained transparency, and carefully controlled blur effects.
-
-\- Include polished hover states, loading states, empty states, error states, and success feedback.
-
-\- Use recognizable file-type icons and professional device illustrations.
-
-\- Keep the interface minimal, elegant, and functional rather than decorative.
-
-
-
-\## Responsive Design
-
-
-
-The application must have dedicated, thoughtfully adapted layouts for desktop, tablet, and mobile devices. On desktop, use a spacious sidebar-based layout. On tablets, optimize navigation and content density. On mobile, use compact navigation, touch-friendly controls, responsive file lists, and intuitive transfer-management layouts.
-
-
-
-\## Design Quality Requirements
-
-
-
-The final result must look like a commercially available, production-quality software application with a consistent design system across every screen. Focus on practical workflows, realistic interface elements, accessibility, interaction consistency, and a seamless user experience.
-
-
-
-\*\*Important:\*\* Design the actual application interface, not a promotional landing page. Do not create fake functionality or decorative elements that misrepresent the application's real capabilities. The design should communicate secure, fast, reliable, and effortless cross-device file sharing.
-
-
-
-\*\*Application Name:\*\* Configurable via `SiteConfiguration` (default: P2P File Share)  
-
-\*\*Application Type:\*\* Cross-Platform Internet File \& Folder Sharing Application  
-
-\*\*Design Target:\*\* Desktop, Tablet, and Mobile
-
+- **Application Name:** Shareora (white-label configurable via `VITE_*` environment variables)
+- **Application Type:** Cross-Platform Peer-to-Peer Web File & Folder Sharing
+- **Design Targets:** Desktop, Tablet, and Mobile
