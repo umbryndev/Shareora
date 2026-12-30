@@ -40,24 +40,34 @@ Open `http://localhost:5173` if the default development port is available. To bu
 2. Choose the repository root and the Node runtime. Set `NODE_VERSION` to `24.14.1` if that version is available on your plan, or select a supported Node 24 release.
 3. Set **Build Command** to `npm install --include=dev --no-package-lock`.
 4. Set **Start Command** to `npm run server`.
-5. Let Render supply `PORT`. The server reads it automatically. Deploy and wait for the service to start.
-6. Copy the service's public HTTPS URL from the dashboard, for example `https://your-service.example.com`. Your actual URL will differ.
+5. In **Environment**, add `TRUST_PROXY=1`, `SERVER_NAME=Shareora`, and optionally `CORS_ORIGIN=https://your-frontend.example.com` (leave `CORS_ORIGIN` unset to allow any deployed frontend origin). Let Render supply `PORT` automatically.
+6. Deploy and wait for the service to start. Copy the service's public HTTPS URL from the dashboard, for example `https://your-service.example.com`.
+7. *(Optional for Render free tier)* Render's free tier spins down after 15 minutes of inactivity, which clears in-memory sessions. To keep it awake, create an HTTP monitor on **UptimeRobot** or **cron-job.org** that pings `https://your-service.example.com/api/health` every 5–10 minutes.
 
 Render supports WebSocket connections on web services. The app uses the `/ws` endpoint on that service. See [Render web services](https://render.com/docs/web-services), [WebSockets on Render](https://render.com/docs/websocket), and [Node version selection](https://render.com/docs/language-support).
 
 ## 4. Deploy the frontend on Vercel
 
-1. Import the same repository as a Vercel project. Use the repository root.
-2. Set **Install Command** to `npm install --prefix client --include=dev --no-package-lock`.
-3. Set **Build Command** to `npm --prefix client run build` and **Output Directory** to `client/dist`.
-4. In the project's environment variables, add the following values using your Render URL. Apply them to Production and any preview environments you intend to use.
+1. Import the repository as a Vercel project.
+2. Configure **Build and Output Settings** based on your **Root Directory**:
+   - **If Root Directory is `./` (repo root):**
+     - **Install Command:** `npm install --prefix client --include=dev --no-package-lock`
+     - **Build Command:** `npm --prefix client run build`
+     - **Output Directory:** `client/dist`
+   - **If Root Directory is `client`:**
+     - **Install Command:** `npm install --include=dev --no-package-lock`
+     - **Build Command:** `npm run build`
+     - **Output Directory:** `dist`
+3. In **Environment Variables**, add the following values using your Render URL (with no trailing slash). Apply them to Production and any preview environments you intend to use:
 
    ```dotenv
    VITE_SERVICE_URL=wss://your-service.example.com/ws
    VITE_API_URL=https://your-service.example.com
+   VITE_LOGO=/logo.svg
+   VITE_FAVICON=/favicon.svg
    ```
 
-5. Deploy. Open the Vercel production URL and run the checks below. If you change a `VITE_` value, rebuild and redeploy the frontend for the change to take effect.
+4. Deploy. Open the Vercel production URL and run the checks below. If you change any `VITE_` value, trigger a **Redeploy** so the new values are baked into the bundle.
 
 See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) and [Vercel build settings](https://vercel.com/docs/builds/configure-a-build).
 
@@ -66,8 +76,12 @@ See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) and [Verc
 | Variable | Where | Meaning |
 | --- | --- | --- |
 | `PORT` | Backend runtime | Listening port. Prefer the platform-provided value. Local default is `4000`. |
+| `TRUST_PROXY` | Backend runtime | Set to `1` (or hop count) behind a reverse proxy (Render, Railway, Fly.io, Caddy, Nginx). |
+| `SERVER_NAME` | Backend runtime | Display name shown in backend startup logs (e.g. `Shareora`). |
+| `CORS_ORIGIN` | Backend runtime | Optional comma-separated allowed frontend origins (e.g. `https://shareora-psi.vercel.app`). |
 | `VITE_SERVICE_URL` | Frontend build | Full WebSocket URL, including `/ws`. Use `wss://` for an HTTPS deployment. |
-| `VITE_API_URL` | Frontend build | Backend HTTP origin, with no `/api` suffix. Used for session lookup. |
+| `VITE_API_URL` | Frontend build | Backend HTTP origin, with no `/api` suffix. Auto-derived from `VITE_SERVICE_URL` if blank. |
+| `VITE_LOGO` / `VITE_FAVICON` | Frontend build | Public asset paths for branding (default `/logo.svg` and `/favicon.svg`). |
 | `VITE_DEV_PORT` | Local development | Vite port, default `5173`. |
 | `VITE_DEV_BACKEND_PORT` | Local development | Backend port used by the development fallback, normally `4000`. |
 

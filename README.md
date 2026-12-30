@@ -175,12 +175,14 @@ All variables are documented in [`.env.example`](.env.example).
 | `PORT` | Server | Backend listening port (default `4000`; usually injected by host) |
 | `SERVER_NAME` | Server | Server display name |
 | `TRUST_PROXY` | Server | Set to `1` (or hop count) behind a trusted reverse proxy |
+| `CORS_ORIGIN` | Server | Optional comma-separated allowed frontend origins (defaults to allowing deployed origins when unset) |
 | `VITE_SERVICE_URL` | Client Build | Full WebSocket URL in production (e.g. `wss://api.example.com/ws`) |
-| `VITE_API_URL` | Client Build | Backend HTTP origin in production (e.g. `https://api.example.com`) |
+| `VITE_API_URL` | Client Build | Backend HTTP origin in production (e.g. `https://api.example.com`; auto-derived from `VITE_SERVICE_URL` if blank) |
 | `VITE_DEV_PORT` | Local Dev | Vite dev server port (default `5173`) |
 | `VITE_DEV_BACKEND_PORT` | Local Dev | Local backend port for dev fallback (default `4000`) |
-| `VITE_APP_NAME` / `VITE_DISPLAY_NAME` | Client Build | White-label application name |
+| `VITE_APP_NAME` / `VITE_DISPLAY_NAME` / `VITE_SHORT_NAME` | Client Build | White-label application name and short name |
 | `VITE_TAGLINE` / `VITE_SEO_DESCRIPTION` | Client Build | Tagline and meta description |
+| `VITE_LOGO` / `VITE_FAVICON` | Client Build | Custom logo and favicon paths (e.g. `/logo.svg`, `/favicon.svg`) |
 | `VITE_COLOR_PRIMARY` / `VITE_COLOR_ACCENT` | Client Build | Optional custom theme colors |
 
 > [!IMPORTANT]
@@ -194,9 +196,9 @@ Because Shareora consists of a **static React frontend (`client/dist/`)** and a 
 
 - **Recommended Setup:** Deploy `client/` as a static site on **Vercel** (or Netlify / Cloudflare Pages) and `server/` as a Web Service on **Render** (or Railway / Fly.io / VPS).
 - **Important:** Set `VITE_SERVICE_URL` (`wss://...`) and `VITE_API_URL` (`https://...`) in your frontend host's environment variables before building.
-- **Note on State:** The current server holds active session state in memory; restarts clear active sessions, and hosts must keep their browser tab open while serving files.
+- **Keep-Alive & State:** The current server holds active session state in memory; restarts clear active sessions, and hosts must keep their browser tab open while serving files. On Render's free tier, ping `GET /api/health` every 5–10 minutes (e.g. via UptimeRobot) to prevent idle spin-down.
 
-See **[DEPLOYMENT.md](DEPLOYMENT.md)** for step-by-step instructions covering **Render**, **Vercel**, **Hostinger**, and **Namecheap**, plus release verification and troubleshooting.
+See **[DEPLOYMENT.md](DEPLOYMENT.md)** for step-by-step instructions covering **Render**, **Vercel**, **Railway**, **Fly.io**, **Cloudflare Pages**, **Netlify**, **Hostinger**, **Namecheap**, and **Linux VPS**, plus release verification and troubleshooting.
 
 ---
 
