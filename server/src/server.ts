@@ -343,7 +343,7 @@ wss.on('connection', (ws: WebSocket, req) => {
   let wsMsgCount = 0;
   let wsByteCount = 0;
 
-  ws.on('message', (data: Buffer | string) => {
+  ws.on('message', (data, isBinary) => {
     try {
       const now = Date.now();
       if (now > wsWindowResetAt) {
@@ -351,7 +351,12 @@ wss.on('connection', (ws: WebSocket, req) => {
         wsMsgCount = 0;
         wsByteCount = 0;
       }
-      const byteLength = typeof data === 'string' ? Buffer.byteLength(data, 'utf8') : data.byteLength;
+      const byteLength =
+        typeof data === 'string'
+          ? Buffer.byteLength(data, 'utf8')
+          : Array.isArray(data)
+            ? data.reduce((sum, buf) => sum + buf.byteLength, 0)
+            : data.byteLength;
       wsMsgCount += 1;
       wsByteCount += byteLength;
       if (wsMsgCount > MAX_WS_MSGS_PER_WINDOW || wsByteCount > MAX_WS_RELAY_BYTES_PER_WINDOW) {
@@ -359,11 +364,16 @@ wss.on('connection', (ws: WebSocket, req) => {
         return;
       }
 
-      // Check if message is binary (relay chunk) or JSON string
-      if (typeof data !== 'string' && !(data instanceof String)) {
+      // Check if message is binary (relay chunk) or JSON text frame (ws v8 passes Buffer for both)
+      if (isBinary) {
         // Handle binary relay chunk directly for minimal overhead
         // Binary packet format: [4 bytes header len][JSON header][Binary Chunk]
-        handleBinaryRelay(data as Buffer, currentPeer);
+        const buf = Buffer.isBuffer(data)
+          ? data
+          : Array.isArray(data)
+            ? Buffer.concat(data)
+            : Buffer.from(data);
+        handleBinaryRelay(buf, currentPeer);
         return;
       }
 
