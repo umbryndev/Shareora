@@ -509,6 +509,22 @@ function handleSignalingMessage(
 
     // Verify password if protected and sender is not authenticated host
     if (session.config.isPasswordProtected && !isHost) {
+      if (!payload?.passwordProof) {
+        send(ws, {
+          type: 'session-error',
+          sessionId,
+          senderId: 'server',
+          payload: {
+            message: 'Password required to join this session.',
+            code: 'PASSWORD_REQUIRED',
+            salt: session.config.salt,
+            sessionConfig: toPublicSessionConfig(session.config),
+          },
+          timestamp: Date.now()
+        });
+        return;
+      }
+
       if (
         isRateLimited(authFailureHits, clientIp, MAX_AUTH_FAILS_PER_IP, AUTH_FAIL_WINDOW_MS, false) ||
         isRateLimited(sessionAuthFailureHits, sessionId, MAX_AUTH_FAILS_PER_SESSION, AUTH_FAIL_WINDOW_MS, false)

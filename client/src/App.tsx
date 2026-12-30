@@ -131,22 +131,12 @@ export function App() {
           joinGuestSession(sid);
         }
       } else {
-        console.warn('Session lookup failed', res.status);
-        showToast({
-          type: 'error',
-          title: 'Session Unavailable',
-          message: res.status === 404
-            ? 'This sharing session was not found or has expired.'
-            : `Unable to look up session (HTTP ${res.status}).`,
-        });
+        console.warn('Session HTTP lookup failed, falling back to WebSocket join:', res.status);
+        joinGuestSession(sid);
       }
     } catch (e) {
-      console.error('Failed to fetch session metadata', e);
-      showToast({
-        type: 'error',
-        title: 'Connection Failed',
-        message: 'Could not reach the signaling server. Please check your connection and try again.',
-      });
+      console.warn('Session HTTP lookup error, falling back to WebSocket join:', e);
+      joinGuestSession(sid);
     }
   };
 
@@ -270,7 +260,15 @@ export function App() {
     });
 
     const unsubError = signaling.on('session-error', (msg) => {
-      if (msg.payload?.code === 'INVALID_PASSWORD') {
+      if (msg.payload?.code === 'PASSWORD_REQUIRED') {
+        if (msg.payload?.sessionConfig) {
+          setGuestSessionConfig({
+            ...msg.payload.sessionConfig,
+            salt: msg.payload.salt,
+          });
+        }
+        setGuestPasswordRequired(true);
+      } else if (msg.payload?.code === 'INVALID_PASSWORD') {
         setGuestPasswordError('Invalid password. Please try again.');
         showToast({
           type: 'error',

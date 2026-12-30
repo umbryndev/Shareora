@@ -164,7 +164,9 @@ export function applySiteConfigurationToDom(config: SiteConfiguration): void {
 // Browser-visible deployment settings. Vite embeds VITE_ values at build time.
 export const configuredServiceUrl = import.meta.env.VITE_SERVICE_URL?.trim() || '';
 export const configuredApiUrl = (() => {
-  const explicit = (import.meta.env.VITE_API_URL?.trim() || '').replace(/\/+$/, '');
+  const explicit = (import.meta.env.VITE_API_URL?.trim() || '')
+    .replace(/\/api\/?$/i, '')
+    .replace(/\/+$/, '');
   if (explicit) return explicit;
   if (configuredServiceUrl) {
     try {
